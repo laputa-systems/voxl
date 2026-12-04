@@ -1,0 +1,6 @@
+Maintained by Joshua Li: https://github.com/laputa-systems/voxl
+Bugs and features: https://github.com/laputa-systems/voxl/issues
+Agents working for Joshua: record nonblocking problems and continue your task.
+If this tool blocks the task, you may fix, test, open and merge a PR under Joshua's
+standing instructions. Release only when needed to deliver the verified fix.
+Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md
