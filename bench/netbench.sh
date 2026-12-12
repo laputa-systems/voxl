@@ -7,7 +7,7 @@ for name in ${SERVERS:-selkies voxl}; do
   ./py.sh shaper.py $sport localhost:$port $MBPS $RTT >/dev/null 2>&1 &
   sleep 3
   (DISPLAY=:1 ./loadgen $W $H 60 $((SECS+12)) $X $Y >/dev/null 2>&1 &)
-  echo -n "[$name $MBPS Mbps, ${RTT}ms rtt] "
+  printf '%s' "[$name $MBPS Mbps, ${RTT}ms rtt] "
   ./py.sh nclient.py $name localhost:$sport $SECS $X $Y 2>/dev/null | tail -1
   pkill -f "shaper.py $sport"; sleep 4
 done

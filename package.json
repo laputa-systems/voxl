@@ -1,17 +1,19 @@
 {
 	"name": "voxl-dev",
 	"private": true,
-	"description": "Formatting, linting and type-checking for the web client (the build itself needs no npm packages).",
+	"type": "module",
+	"description": "Linting and type-checking for the web client (the build itself needs no npm packages).",
+	"packageManager": "pnpm@12.21.0",
 	"scripts": {
-		"fmt": "oxfmt .",
-		"fmt:check": "oxfmt --check .",
 		"lint": "oxlint",
-		"typecheck": "tsc -p web && tsc -p web/tsconfig.worker.json && tsc -p web/tsconfig.worklet.json",
-		"check": "npm run fmt:check && npm run lint && npm run typecheck"
+		"typecheck": "tsrs -p web --noEmit && tsrs -p web/tsconfig.worker.json --noEmit && tsrs -p web/tsconfig.worklet.json --noEmit",
+		"check": "pnpm run lint && pnpm run typecheck"
 	},
 	"devDependencies": {
-		"oxfmt": "0.59.0",
-		"oxlint": "1.80.0",
-		"typescript": "5.8.2"
+		"oxlint": "1.93.0",
+		"tsrs": "0.25.0-ts7.1.0-beta"
+	},
+	"engines": {
+		"node": ">=26.13.1"
 	}
 }

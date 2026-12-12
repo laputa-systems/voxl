@@ -1,0 +1,6 @@
+{
+	// Editor entry point: the strict options shared by the three web projects. The
+	// projects themselves (page, worker, worklet) are checked by `pnpm run typecheck`.
+	"extends": "./web/tsconfig.base.json",
+	"files": []
+}

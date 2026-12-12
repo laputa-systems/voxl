@@ -3,8 +3,9 @@
 name = "voxl-server"
 version = "0.4.0"
 edition = "2021"
-# The Rust that CI's Linux job builds with (nixpkgs 25.05), so clippy flags anything newer
-# on every platform.
+# The Rust voxl's own source supports, so clippy flags newer language and library features
+# on every platform. The locked dependencies need more (zip 9 needs 1.89), and CI's Linux
+# job builds with nixpkgs 25.11 (Rust 1.91).
 rust-version = "1.86"
 license = "MIT"
 description = "Low-latency desktop streaming for the browser: an X11 display, a Mac's screen or a Windows desktop as H.264 over a WebSocket"
@@ -66,7 +67,7 @@ futures-util = { version = "0.3", default-features = false, features = [
 png = "0.18"
 base64 = "0.22"
 getrandom = "0.3"
-zip = { version = "7", default-features = false, features = [
+zip = { version = "9", default-features = false, features = [
 	"deflate-flate2-zlib-rs",
 ] }
 # HTTPS (src/tls.rs), on ring so no extra C toolchain is needed.
