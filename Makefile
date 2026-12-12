@@ -2,7 +2,7 @@
 
 .PHONY: help
 help:
-	@printf '%s\n' 'make lint: run clippy (in the shell.nix environment in a container), Oxlint and the TypeScript type check' 'make test: run the Rust tests' 'make test-ci: build, then run make test with no network, in the shell.nix environment in containers' 'make clean: remove local build outputs'
+	@printf '%s\n' 'make lint: run clippy (in the shell.nix environment in a container), Oxlint and the TypeScript type check' 'make test: run the Rust tests' 'make ci-fetch: fetch and build in the shell.nix environment in a container' 'make test-ci: run make test with no network in that environment, after make ci-fetch' 'make ci: ci-fetch, then test-ci' 'make clean: remove local build outputs'
 
 .PHONY: clean
 clean:
@@ -49,14 +49,22 @@ lint-rust:
 test:
 	cargo test --locked
 
-# test-ci fetches and builds with network access, then runs the tests in a second container
-# with no network. The two share the Nix store and the home directory (the Cargo registry
-# and the evaluated nixpkgs) as volumes, so the offline run needs nothing from the network.
+# ci-fetch is the only step with network access: it evaluates nixpkgs, fetches the crates and
+# builds. test-ci then runs the tests in a container with no network. The two share the Nix
+# store and the home directory (the Cargo registry and the evaluated nixpkgs) as volumes, so
+# the offline run needs nothing from the network. Run make ci-fetch first (make ci does both).
 NIX_CI_VOLUMES ?= -v voxl-ci-nix:/nix -v voxl-ci-root:/root
+
+.PHONY: ci-fetch
+ci-fetch:
+	docker run --rm $(NIX_CI_VOLUMES) -v "$(CURDIR):/src" -w /src -e NIX_PATH=$(NIX_PATH_CI) $(NIX_IMAGE) \
+	  nix-shell --arg withRust true --run 'cargo build --all-targets --locked'
 
 .PHONY: test-ci
 test-ci:
-	docker run --rm $(NIX_CI_VOLUMES) -v "$(CURDIR):/src" -w /src -e NIX_PATH=$(NIX_PATH_CI) $(NIX_IMAGE) \
-	  nix-shell --arg withRust true --run 'cargo build --all-targets --locked'
 	docker run --rm --network none $(NIX_CI_VOLUMES) -v "$(CURDIR):/src" -w /src -e NIX_PATH=$(NIX_PATH_CI) -e CARGO_NET_OFFLINE=true $(NIX_IMAGE) \
 	  nix-shell --arg withRust true --run 'make test'
+
+.PHONY: ci
+ci: ci-fetch
+	$(MAKE) test-ci
