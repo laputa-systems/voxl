@@ -2,7 +2,7 @@
 
 .PHONY: help
 help:
-	@printf '%s\n' 'make lint: run clippy (in the shell.nix environment in a container), Oxlint and the TypeScript type check' 'make test: run the Rust tests' 'make test-ci: run make test in the shell.nix environment in a container' 'make clean: remove local build outputs'
+	@printf '%s\n' 'make lint: run clippy (in the shell.nix environment in a container), Oxlint and the TypeScript type check' 'make test: run the Rust tests' 'make test-ci: build, then run make test with no network, in the shell.nix environment in containers' 'make clean: remove local build outputs'
 
 .PHONY: clean
 clean:
@@ -49,7 +49,14 @@ lint-rust:
 test:
 	cargo test --locked
 
+# test-ci fetches and builds with network access, then runs the tests in a second container
+# with no network. The two share the Nix store and the home directory (the Cargo registry
+# and the evaluated nixpkgs) as volumes, so the offline run needs nothing from the network.
+NIX_CI_VOLUMES ?= -v voxl-ci-nix:/nix -v voxl-ci-root:/root
+
 .PHONY: test-ci
 test-ci:
-	docker run --rm -v "$(CURDIR):/src" -w /src -e NIX_PATH=$(NIX_PATH_CI) $(NIX_IMAGE) \
+	docker run --rm $(NIX_CI_VOLUMES) -v "$(CURDIR):/src" -w /src -e NIX_PATH=$(NIX_PATH_CI) $(NIX_IMAGE) \
+	  nix-shell --arg withRust true --run 'cargo build --all-targets --locked'
+	docker run --rm --network none $(NIX_CI_VOLUMES) -v "$(CURDIR):/src" -w /src -e NIX_PATH=$(NIX_PATH_CI) -e CARGO_NET_OFFLINE=true $(NIX_IMAGE) \
 	  nix-shell --arg withRust true --run 'make test'
