@@ -24,7 +24,7 @@ clean:
 	rm -rf -- ./target ./bench/loadgen ./bench/rootlat
 
 NIX_IMAGE ?= nixos/nix:2.36.0@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
-NIX_PATH_CI ?= nixpkgs=channel:nixos-25.05
+NIX_PATH_CI ?= nixpkgs=channel:nixos-25.11
 
 # Clippy needs the native libraries from shell.nix, so it runs in the same container as
 # test-ci, with and without the default features (PulseAudio). The web checks run on the
