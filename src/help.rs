@@ -129,6 +129,9 @@ Agents and scripts can use GET /screenshot, /record and /wait; see
 https://github.com/tembo/voxl#for-agents-and-scripts
 ";
 
+/// The owned-tool footer, printed once at the end of the primary help and nowhere else.
+const OWNED_FOOTER: &str = include_str!("owned.footer");
+
 /// Which of the two the arguments ask for, if either. Help wins over version.
 #[derive(Debug, PartialEq)]
 enum Request {
@@ -158,7 +161,7 @@ pub fn print_if_asked(args: &[String]) -> bool {
                 "127.0.0.1"
             };
             print!(
-                "voxl {version}: low-latency desktop streaming for the browser.\n{}{DESKTOP}{FILES}",
+                "voxl {version}: low-latency desktop streaming for the browser.\n{}{DESKTOP}{FILES}\n{OWNED_FOOTER}",
                 USAGE.replace("ADDR_DEFAULT", addr)
             );
             true
