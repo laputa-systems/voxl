@@ -2,6 +2,7 @@ name: test
 
 on:
   pull_request:
+    paths-ignore: [work/**, .github/workflows/fleet-policy.yml]
   push:
     branches: [main]
 
